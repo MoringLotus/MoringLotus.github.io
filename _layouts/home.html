@@ -1,0 +1,34 @@
+---
+layout: default
+---
+<section id="about">
+  <div>
+    <h1>Moring<i>Lotus</i></h1>
+    {{ content }}
+    <a class="button" href="{{ site.github_url }}">在 GitHub 上联系我 <span aria-hidden="true">↗</span></a>
+  </div>
+  {% include lotus.svg %}
+</section>
+{% if site.projects.size > 0 %}
+<section id="projects">
+  <div class="heading"><h2>精选项目</h2><a href="{{ site.github_url }}?tab=repositories">全部仓库 ↗</a></div>
+  <div class="grid">
+    {% assign projects = site.projects | sort: 'order' %}
+    {% for project in projects %}
+    <a class="card" href="{{ site.github_url }}/{{ project.repo | escape }}">
+      <h3>{{ project.title | escape }} <span aria-hidden="true">↗</span></h3>
+      {{ project.content | markdownify }}
+      {% if project.language %}<small>{{ project.language | escape }}</small>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% if site.posts.size > 0 %}
+<section id="posts">
+  <h2>文章</h2>
+  {% for post in site.posts %}
+  <a class="post" href="{{ post.url | relative_url }}">{{ post.title | escape }} <time>{{ post.date | date: '%Y-%m-%d' }}</time></a>
+  {% endfor %}
+</section>
+{% endif %}

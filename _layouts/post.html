@@ -1,0 +1,9 @@
+---
+layout: default
+---
+<article>
+  <a href="{{ '/' | relative_url }}#posts">← 全部文章</a>
+  <h1>{{ page.title | escape }}</h1>
+  <time>{{ page.date | date: '%Y-%m-%d' }}</time>
+  {{ content }}
+</article>
