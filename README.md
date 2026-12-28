@@ -1,13 +1,12 @@
 # MoringLotus.github.io
 
-中文个人主页，使用 Jekyll 3.10 和 Markdown。查看[桌面截图](_preview/1440.png)和[手机截图](_preview/390.png)。
+中文个人博客，使用 Jekyll 3.10 和 Markdown。查看[桌面截图](_preview/1440.png)和[手机截图](_preview/390.png)。
 
-## 修改主页
+## 修改博客
 
-- 编辑 `index.md` 中第二行分隔线之后的简介。初始内容来自[公开简介](https://github.com/MoringLotus/MoringLotus)。
-- 在 `_projects/` 复制一篇 Markdown，调整标题、排序数字、语言、仓库名和正文。仓库名是 GitHub 地址的最后一段。卡片整体可点击，正文用纯文本即可。
-- 在 `_config.yml` 修改 GitHub 地址、时区和文章路径。布局、样式和莲花插图分别位于 `_layouts/`、`assets/site.css` 和 `_includes/lotus.svg`。
-- 没有项目或文章时，对应栏目与导航自动隐藏。首篇文章构建后，首页会显示按日期倒序排列的文章列表。
+- 首页按发布日期从新到旧列出文章。没有已发布文章时显示“还没有发布文章”。
+- 在 `_config.yml` 修改站名、描述、时区和文章路径。布局、样式和莲花插图分别位于 `_layouts/`、`assets/site.css` 和 `_includes/lotus.svg`。
+- `_projects/` 中的项目资料和 `github_url` 配置保留备用。当前模板不展示项目或仓库链接，也不生成项目详情页。
 
 ## 新文章示例
 

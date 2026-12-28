@@ -1,62 +1,37 @@
 * { box-sizing: border-box }
 html { background: #faf9f4; color: #232721; font: 16px/1.75 system-ui, sans-serif }
-body { width: min(1100px, 88%); margin: auto }
+body { width: min(960px, 88%); margin: auto; min-height: 100vh; display: flex; flex-direction: column }
+main { flex: 1 }
 a { color: inherit; text-decoration: none }
 a:hover, article a { color: #b14324 }
-header, footer, .heading, .post, h3, #about {
+header, .heading, .post {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 header { height: 90px; border-bottom: 1px solid #deded5 }
-.brand, nav, .button { display: inline-flex; align-items: center }
-.brand { gap: 9px; font-size: 20px; font-weight: 650; letter-spacing: -.6px }
-nav { gap: 34px; font-size: 15px }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 650; letter-spacing: -.6px }
 h1, h2, h3, p { margin: 0 }
-#about { padding: 54px 0 66px; gap: 4% }
-#about div { flex: 1 }
-#about h1 { font: 400 clamp(60px, 7.6vw, 98px)/1.12 Georgia, serif; letter-spacing: -.055em }
-i, .lotus, .card:hover span { color: #c34d2a }
-.lotus { width: 43% }
-#about p { max-width: 29em; margin: 22px 0 30px; font-size: 18px; line-height: 1.9 }
+.heading { padding: 32px 0 }
+.heading h1 { font-size: clamp(36px, 5vw, 56px) }
+.lotus { width: min(48%, 260px); color: #c34d2a }
 p { color: #55594f }
-.button { background: #252921; color: white; padding: 11px 20px; gap: 16px; border-radius: 9px; font-size: 15px }
-.button:hover { background: #a83d1c; color: white }
-.button span { font-size: 19px; line-height: 1 }
 h2 { font-size: 24px }
-.heading a, footer, time { color: #63675e; font-size: 14px }
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 20px }
-.card { display: flex; flex-direction: column; padding: 26px; background: #fffefa; border: 1px solid #deded5; border-radius: 15px; overflow-wrap: anywhere }
-.card:hover { border-color: #c34d2a }
-h3 { font-size: 21px; letter-spacing: -.5px }
-h3 span { color: #74766b; font-weight: normal }
-.card p { font-size: 15px; margin: 10px 0 26px }
-small { margin-top: auto; font: 14px monospace }
-small::before { content: ""; display: inline-block; background: #d65530; width: 8px; height: 8px; border-radius: 50%; margin-right: 9px }
-#posts, footer { margin-top: 64px }
-.post, footer { border-top: 1px solid #deded5; padding: 28px 0 }
-.post { gap: 16px; overflow-wrap: anywhere }
+footer, time { color: #63675e; font-size: 14px }
+.post, .empty, footer { border-top: 1px solid #deded5; padding: 28px 0 }
+.post { gap: 16px; overflow-wrap: anywhere; font-size: 18px }
 time { flex-shrink: 0 }
+footer { margin-top: 64px }
 article { max-width: 720px; margin: 60px auto; overflow-wrap: anywhere }
 article h1 { margin-top: 26px; line-height: 1.3 }
-article p, article h2, #posts h2 { margin: 20px 0 }
+article p, article h2 { margin: 20px 0 }
 article img { max-width: 100% }
 article pre, article table { display: block; overflow-x: auto; padding: 16px; background: #efeee7 }
-@media (max-width: 960px) {
-  .grid { grid-template-columns: 1fr }
-  .card p { margin: 6px 0 18px }
-}
 @media (max-width: 760px) {
   header { height: 72px }
   .brand { font-size: 16px; gap: 4px }
   .brand img { width: 28px }
-  nav { gap: 12px; font-size: 14px }
-  #about { flex-direction: column-reverse; padding: 26px 0 46px; text-align: center }
-  .lotus { width: min(75%, 310px); margin-bottom: 15px }
-  #about h1 { font-size: min(14.5vw, 76px) }
-  #about p { font-size: 16px; margin: 15px 0 22px }
+  .post { flex-direction: column; align-items: flex-start; gap: 4px; padding: 20px 0 }
   h2 { font-size: 21px }
-  .grid { margin-top: 12px; gap: 12px }
-  .card { padding: 20px }
-  #posts, footer { margin-top: 40px }
+  footer { margin-top: 40px }
 }

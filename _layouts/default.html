@@ -11,13 +11,8 @@
 <body>
   <header>
     <a class="brand" href="{{ '/' | relative_url }}"><img src="{{ '/assets/mark.svg' | relative_url }}" width="36" height="36" alt="">{{ site.title }}</a>
-    <nav aria-label="主导航">
-      <a href="{{ '/' | relative_url }}#about">关于</a>
-      {% if site.projects.size > 0 %}<a href="{{ '/' | relative_url }}#projects">项目</a>{% endif %}
-      {% if site.posts.size > 0 %}<a href="{{ '/' | relative_url }}#posts">文章</a>{% endif %}
-    </nav>
   </header>
   <main>{{ content }}</main>
-  <footer><span>© {{ site.time | date: '%Y' }} {{ site.title }}</span><a href="{{ site.github_url }}">GitHub ↗</a></footer>
+  <footer>© {{ site.time | date: '%Y' }} {{ site.title }}</footer>
 </body>
 </html>
