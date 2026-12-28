@@ -1,0 +1,15 @@
+<svg class="lotus" aria-hidden="true" viewBox="-250 -210 500 360" fill="none" stroke="currentColor">
+  <circle cy="-25" r="158" stroke-dasharray="1 5" stroke-width="1.6" opacity=".6"/>
+  <circle cy="-126" r="52" fill="currentColor"/>
+  <g transform="translate(0 92)" stroke-width=".9">
+    {% for angle in (0..6) %}
+    <g transform="rotate({{ angle | times: 24 | minus: 72 }})">
+      {% for line in (0..14) %}
+      {% assign x = line | times: 12 | minus: 84 %}
+      <path d="M0 0 C{{ x }} -72 {{ x }} -160 0 -240"/>
+      {% endfor %}
+    </g>
+    {% endfor %}
+  </g>
+  <path d="M-95 119h190m-151 10h112m-78 10h44"/>
+</svg>
