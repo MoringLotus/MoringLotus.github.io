@@ -1,4 +1,6 @@
-# DeepSeek、MiniMax 和 Qwen 如何压缩 KV Cache
+---
+title: "DeepSeek、MiniMax 和 Qwen 如何压缩 KV Cache"
+---
 
 假设你把一整年的项目记录交给模型，问它「三月份那次故障，最后回滚到了哪个版本？」
 
@@ -8,14 +10,14 @@ DeepSeek、MiniMax 和 Qwen 都在想办法降低这笔开销。三家的差别�
 
 ## 先算一笔显存账
 
-在标准的自回归注意力里，模型会为每个 token 生成查询向量 $Q$、键向量 $K$ 和值向量 $V$。当前的 $Q$ 用来和历史的 $K$ 匹配，匹配结果决定了从各个 $V$ 中读取多少信息。
+在标准的自回归注意力里，模型会为每个 token 生成查询向量 $$Q$$、键向量 $$K$$ 和值向量 $$V$$。当前的 $$Q$$ 用来和历史的 $$K$$ 匹配，匹配结果决定了从各个 $$V$$ 中读取多少信息。
 
 $$
 \operatorname{Attention}(Q,K,V)
 =\operatorname{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
 $$
 
-下一步生成时，模型会产生新的查询，之前算好的 $K$ 和 $V$ 仍然用得上。把它们逐层存起来，就得到了 KV Cache。它省去了重复计算历史 K、V 的开销，代价是上下文越长，缓存越大。
+下一步生成时，模型会产生新的查询，之前算好的 $$K$$ 和 $$V$$ 仍然用得上。把它们逐层存起来，就得到了 KV Cache。它省去了重复计算历史 K、V 的开销，代价是上下文越长，缓存越大。
 
 对于单条序列，假设每层的 K 和 V 维度相同，缓存大小可以写成下面的形式。
 
@@ -23,7 +25,7 @@ $$
 M_{\mathrm{KV}}=2LNH_{\mathrm{kv}}dB
 $$
 
-其中 $L$ 是层数，$N$ 是历史 token 数，$H_{\mathrm{kv}}$ 是每层的 KV 头数，$d$ 是每个头的维度，$B$ 是每个元素占用的字节数。开头的 2 对应 K 和 V 两份数据。
+其中 $$L$$ 是层数，$$N$$ 是历史 token 数，$$H_{\mathrm{kv}}$$ 是每层的 KV 头数，$$d$$ 是每个头的维度，$$B$$ 是每个元素占用的字节数。开头的 2 对应 K 和 V 两份数据。
 
 拿一个 80 层、每头 128 维、使用 BF16 的模型做例子。只改变 KV 头数，显存占用就会有很大差别。
 
@@ -43,13 +45,13 @@ $$
 
 DeepSeek V2 引入的多头潜在注意力（MLA），把每个 token 在不同头里需要的 K 和 V，都建立在同一个低维向量上。
 
-设当前层的隐藏状态为 $h_t$，模型先通过一次降维投影得到 $c_t$，再从中生成各个头需要的内容键和值。省略归一化和位置编码后，可以写成下面的形式。
+设当前层的隐藏状态为 $$h_t$$，模型先通过一次降维投影得到 $$c_t$$，再从中生成各个头需要的内容键和值。省略归一化和位置编码后，可以写成下面的形式。
 
 $$
 c_t=W_Dh_t,\qquad k_t^C=W_Kc_t,\qquad v_t=W_Vc_t
 $$
 
-这样一来，推理时只需缓存共享的 $c_t$，再单独保留一小段用于旋转位置编码（RoPE）的键向量。以 DeepSeek V2 的配置为例，这两部分分别有 512 维和 64 维，每个 token 每层合计缓存 576 个数值。
+这样一来，推理时只需缓存共享的 $$c_t$$，再单独保留一小段用于旋转位置编码（RoPE）的键向量。以 DeepSeek V2 的配置为例，这两部分分别有 512 维和 64 维，每个 token 每层合计缓存 576 个数值。
 
 这里有个容易忽略的细节。如果每生成一个 token，都要把几十万条低维向量全部展开成多头 K、V，刚省下来的带宽很容易又花出去。MLA 利用矩阵乘法的结合律，把内容键的投影移到了查询一侧。
 
@@ -70,13 +72,13 @@ V4 在不同层采用两种压缩粒度。回到那份 128 个 token 的故障�
 | CSA，压缩稀疏注意力 | 32 条 | 从全局压缩记录中筛选相关条目 |
 | HCA，高度压缩注意力 | 1 条 | 读取全部压缩记录 |
 
-CSA 平均每 4 个 token 产生一条记录。压缩时，模型为各个位置、各个特征维度计算权重，再沿时间方向做加权求和。用 $x_{i,j}$ 表示位置 $i$ 上的第 $j$ 个特征，压缩过程可以简写为下面的形式。
+CSA 平均每 4 个 token 产生一条记录。压缩时，模型为各个位置、各个特征维度计算权重，再沿时间方向做加权求和。用 $$x_{i,j}$$ 表示位置 $$i$$ 上的第 $$j$$ 个特征，压缩过程可以简写为下面的形式。
 
 $$
 c_j=\sum_{i\in W}\frac{\exp(s_{i,j})}{\sum_{u\in W}\exp(s_{u,j})}x_{i,j}
 $$
 
-这里的打分 $s$ 由模型学习，并包含位置偏置。某些维度可以更多地保留版本号所在位置的信息，另一些维度可以侧重故障原因。CSA 还让相邻窗口有所重叠，减轻关键信息恰好跨越分组边界时的损失。
+这里的打分 $$s$$ 由模型学习，并包含位置偏置。某些维度可以更多地保留版本号所在位置的信息，另一些维度可以侧重故障原因。CSA 还让相邻窗口有所重叠，减轻关键信息恰好跨越分组边界时的损失。
 
 HCA 每 128 个 token 才产生一条长期记录。即使输入有一百万个 token，也只剩约 7800 条完整的压缩记录，主注意力可以逐条读取。相比之下，CSA 会留下约 25 万条记录。按 V4-Pro 的公开配置，索引器会从中最多挑出 1024 条交给主注意力。
 
@@ -94,7 +96,7 @@ $$
 (QK^\top)V=Q(K^\top V)
 $$
 
-假设 K 和 V 都是 $N\times d$ 的矩阵。先算 $QK^\top$，在整段预填充时会得到一个逻辑上为 $N\times N$ 的分数矩阵。先算 $K^\top V$，得到的则是一个 $d\times d$ 的矩阵。无论历史有多长，后一个矩阵的尺寸都一样。
+假设 K 和 V 都是 $$N\times d$$ 的矩阵。先算 $$QK^\top$$，在整段预填充时会得到一个逻辑上为 $$N\times N$$ 的分数矩阵。先算 $$K^\top V$$，得到的则是一个 $$d\times d$$ 的矩阵。无论历史有多长，后一个矩阵的尺寸都一样。
 
 在逐 token 解码时，可以把这个矩阵看成持续更新的状态。用列向量表示键和值，带衰减的简化更新式如下。
 
@@ -102,7 +104,7 @@ $$
 S_t=\lambda S_{t-1}+k_tv_t^\top,\qquad o_t=S_t^\top q_t
 $$
 
-每读入一个 token，模型就把它贡献的信息写进 $S_t$。下次查询时，直接读取这个状态即可。MiniMax 早期使用的 Lightning Attention 还结合了分块计算等设计。标准 softmax 注意力无法直接套用上面的等式，两者保留和检索信息的方式也有差别。
+每读入一个 token，模型就把它贡献的信息写进 $$S_t$$。下次查询时，直接读取这个状态即可。MiniMax 早期使用的 Lightning Attention 还结合了分块计算等设计。标准 softmax 注意力无法直接套用上面的等式，两者保留和检索信息的方式也有差别。
 
 固定矩阵能控制缓存大小，但很多相似记录写进去之后，可能互相干扰。项目先后回滚过十次，模型就得从混合在一起的状态里找出三月份那一次。保留逐 token 的 KV，可以给这类查询留下一条直接访问原始细节的路径。
 
@@ -132,7 +134,7 @@ S_t&=\bar S_{t-1}+\beta_t k_t(v_t-\hat v_t)^\top
 \end{aligned}
 $$
 
-$\alpha_t$ 控制旧状态保留多少，$\beta_t$ 控制本次修正的幅度。如果旧状态给出的结果已经很接近新值，写入的改动就很小。这个例子说明了增量更新的直觉。真实模型用分布式向量表示信息，能否区分「计划」和「实际」，还取决于模型学到的键和值。
+$$\alpha_t$$ 控制旧状态保留多少，$$\beta_t$$ 控制本次修正的幅度。如果旧状态给出的结果已经很接近新值，写入的改动就很小。这个例子说明了增量更新的直觉。真实模型用分布式向量表示信息，能否区分「计划」和「实际」，还取决于模型学到的键和值。
 
 固定状态解决了缓存随长度增长的问题，但要准确找回一个罕见的版本号，逐条检索仍然有用。Qwen 把这两种能力放在了不同的层里。Qwen3.5 的典型混合结构把 Gated DeltaNet 和全注意力交替编排。到了 Qwen4，每 3 层 Gated DeltaNet 搭配 1 层 Qwen Sparse Attention（QSA）。
 
@@ -159,3 +161,9 @@ QSA 先把连续几个 token 的索引键合成一个微块索引。按 Transfor
 - DeepSeek 的 [V2 技术报告](https://arxiv.org/abs/2405.04434) 介绍了 MLA 的低秩投影和解耦 RoPE。[V4-Pro 推理代码](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/inference/model.py) 与[模型配置](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/main/inference/config.json) 给出了压缩窗口、索引器和各层压缩率的实现。
 - MiniMax 的 [MiniMax-01 技术报告](https://arxiv.org/abs/2501.08313)、[M3 技术介绍](https://www.minimax.io/blog/minimax-m3) 和 [M4 技术介绍](https://www.minimax.io/blog/m4) 分别介绍了线性注意力、分块稀疏检索和分级存储。M3 的分块参数可对照 [TensorRT-LLM 推理文档](https://github.com/NVIDIA/TensorRT-LLM/blob/main/docs/source/features/sparse-attention.md)。
 - [Gated Delta Networks 论文](https://arxiv.org/abs/2412.06464) 解释了遗忘门与增量更新的关系。[Qwen4 架构说明](https://github.com/QwenLM/Qwen4) 和 [Transformers 的 Qwen4 文档](https://huggingface.co/docs/transformers/model_doc/qwen4) 给出了混合层设计和微块索引参数。
+
+<style>
+article th, article td { padding: .4em .75em; border-bottom: 1px solid #deded5 }
+article mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: .5em 0 }
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
